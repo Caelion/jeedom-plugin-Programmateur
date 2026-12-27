@@ -27,7 +27,7 @@ class programmateur extends eqLogic {
 
 	public static function nextprog_on($_params) {
 		// Suppression des crons Off associés
-		$crons = cron::searchClassAndFunction('programmateur','nextprog_off','"eq_id":' . $_params['eq_id']);
+		$crons = cron::searchClassAndFunction('programmateur','nextprog_off','"eq_id":' . $_params['eq_id'] . ',');
 		if (is_array($crons) && count($crons) > 0) {
 			foreach ($crons as $cron) {
 				if ($cron->getState() != 'run') {
@@ -198,7 +198,7 @@ class programmateur extends eqLogic {
 						log::add('programmateur','debug','  - EndOnOff : ' . $EndOnOff);
 						if ($EndOnOff == 1){
 							// Suppression des crons Off éventuels
-							$crons = cron::searchClassAndFunction('programmateur','nextprog_off','"eq_id":' . $equipement);
+							$crons = cron::searchClassAndFunction('programmateur','nextprog_off','"eq_id":' . $equipement . ',');
 							if (is_array($crons) && count($crons) > 0) {
 								foreach ($crons as $cron) {
 									if ($cron->getState() != 'run') {
@@ -627,7 +627,7 @@ class programmateurCmd extends cmd {
 		if ($this->getLogicalId() == 'forced') {// Si marche forcée :
 			log::add('programmateur','debug','- Action sur Marche forcée par ' . eqLogic::byId($eqlogic)->getHumanName());
 			// Modification donc on supprime tous les précédents crons de l'équipement
-			$crons = cron::searchClassAndFunction('programmateur','forced_off','"eq_id":' . $eqlogic);
+			$crons = cron::searchClassAndFunction('programmateur','forced_off','"eq_id":' . $eqlogic . ',');
 			if (is_array($crons) && count($crons) > 0) {
 				foreach ($crons as $cron) {
 					if ($cron->getState() != 'run') {
@@ -639,7 +639,7 @@ class programmateurCmd extends cmd {
 			programmateur::forced($eqlogic);
 		} else {// Si la modification ne concerne pas la marche forcée
 			// Modification donc on supprime tous les précédents crons de l'équipement
-			$crons = cron::searchClassAndFunction('programmateur','nextprog_on','"eq_id":' . $eqlogic);
+			$crons = cron::searchClassAndFunction('programmateur','nextprog_on','"eq_id":' . $eqlogic . ',');
 			if (is_array($crons) && count($crons) > 0) {
 				foreach ($crons as $cron) {
 					if ($cron->getState() != 'run') {
