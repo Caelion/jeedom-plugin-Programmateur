@@ -26,22 +26,26 @@ class programmateur extends eqLogic {
 	/* ***********************Methode static*************************** */
 
 	public static function nextprog_on($_params) {
-		// Suppression des crons Off associés
-		$crons = cron::searchClassAndFunction('programmateur','nextprog_off','"eq_id":' . $_params['eq_id'] . ',');
-		if (is_array($crons) && count($crons) > 0) {
-			foreach ($crons as $cron) {
-				if ($cron->getState() != 'run') {
-					log::add('programmateur','debug','- Suppression du cron Nextprog_off : '.$cron->getSchedule());
-					$cron->remove();
-				}
-			}
-		}
 		$eqLogic = eqLogic::byId($_params['eq_id']);
 		if (is_object($eqLogic)) {
 			log::add('programmateur','debug','Exécution de la fonction Nextprog_on pour l\'équipement ' . $eqLogic->getHumanName());
 			$cmd_state = $eqLogic->getCmd(null, 'etat');
 			if (!is_object($cmd_state) || $cmd_state->execCmd() != 1) {// On s'assure que la planification est toujours sur on sinon on quitte
 				return;
+			}
+			if ($eqLogic->getIsEnable() != 1) {// Equipement désactivé depuis la planification
+				log::add('programmateur','debug','- Equipement désactivé : pas d\'exécution');
+				return;
+			}
+			// Suppression des crons Off associés
+			$crons = cron::searchClassAndFunction('programmateur','nextprog_off','"eq_id":' . $_params['eq_id'] . ',');
+			if (is_array($crons) && count($crons) > 0) {
+				foreach ($crons as $cron) {
+					if ($cron->getState() != 'run') {
+						log::add('programmateur','debug','- Suppression du cron Nextprog_off : '.$cron->getSchedule());
+						$cron->remove();
+					}
+				}
 			}
 			if (isset($_params['action1']) && $_params['action1'] != '') {
 				if ($_params['typeaction1'] == 'Commande') {
